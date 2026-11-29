@@ -42,7 +42,11 @@ Mac App Store builds do not have this button (the sandbox does not permit writin
 
 ### `.mcpb` bundle
 
-Download `dayglance-mcp-bridge.mcpb` from [Releases](https://github.com/glance-apps/mcp-bridge/releases) and drag it into Claude Desktop's Settings, Extensions page. Works with every dayGLANCE build on macOS and Windows.
+Download `dayglance-mcp-bridge.mcpb` from [Releases](https://github.com/glance-apps/mcp-bridge/releases) and drag it onto Claude Desktop's Extensions page. Works with every dayGLANCE build on macOS and Windows.
+
+To find the Extensions page, open Claude Desktop's **Settings**, then **Desktop app**, and click **Manage** next to **Extensions** (older versions of Claude Desktop have it directly under **Settings**, **Extensions**). If dragging does not work, click **Advanced settings** on that page and use **Install Extension…** in the Extension Developer section to pick the file.
+
+Do not use Claude's **Upload a plugin** or **Add custom connector** screens: the first accepts only plugins and skills, not `.mcpb` files, and the second takes only remote `https://` servers, while the app's server is local.
 
 The bundle is unsigned. `mcpb verify` reports "ERROR: Extension is not signed" because of an upstream bug in the mcpb CLI's signing (it corrupts the archive for strict zip readers, so signing is disabled until the fix ships). Claude Desktop installs unsigned bundles; some enterprise policies block them, in which case use the `npx` path below.
 
@@ -137,7 +141,7 @@ Every bridge error names its likely cause; these are the failures that actually 
 
 **Wrong transport type in the client config.** Claude Desktop launches stdio commands; it cannot call an HTTP endpoint from its config file, so a Desktop entry must be a `command` (this bridge), never a URL. The reverse also fails: pointing Claude Code's HTTP transport at the bridge binary, or configuring the dayGLANCE endpoint as stdio. Desktop gets the bridge; Claude Code gets the HTTP endpoint directly.
 
-**Both the `.mcpb` and the setup button registered at once.** Two dayglance servers appear, tools show up twice, and one of them may hold a stale config. Keep one: either uninstall the extension in Claude Desktop's Extensions page, or remove the `dayglance` entry the setup button wrote from `claude_desktop_config.json`.
+**Both the `.mcpb` and the setup button registered at once.** Two dayglance servers appear, tools show up twice, and one of them may hold a stale config. Keep one: either uninstall the extension on Claude Desktop's [Extensions page](#mcpb-bundle), or remove the `dayglance` entry the setup button wrote from `claude_desktop_config.json`.
 
 **dayGLANCE is running but calls fail with `renderer_unavailable`.** The listener is up but the app's window process is not answering, typically right after a crash or during startup. Wait for the app to finish loading, or relaunch dayGLANCE. The error is deliberate: a dead renderer must never masquerade as an empty schedule.
 
@@ -149,7 +153,7 @@ Everything above applies to lastGLANCE too, with lastGLANCE's own names. The dif
 
 **Setup button.** Direct-download builds of lastGLANCE on macOS and Windows ship this bridge and offer **Set up Claude Desktop** on the same screen. It writes a `lastglance` entry, never touching a `dayglance` one.
 
-**`.mcpb` bundle.** Download `lastglance-mcp-bridge.mcpb` from [Releases](https://github.com/glance-apps/mcp-bridge/releases) and drag it into Claude Desktop's Settings, Extensions page. Mac App Store installs paste the token into its Token field.
+**`.mcpb` bundle.** Download `lastglance-mcp-bridge.mcpb` from [Releases](https://github.com/glance-apps/mcp-bridge/releases) and drag it onto Claude Desktop's Extensions page ([where to find it](#mcpb-bundle)). Mac App Store installs paste the token into its Token field when Claude Desktop asks for the extension's settings.
 
 **Manual entry with `npx`:**
 
@@ -192,7 +196,7 @@ Everything above applies to thingGLANCE too, with thingGLANCE's own names. The d
 
 **Setup button.** Direct-download builds of thingGLANCE on macOS and Windows ship this bridge and offer **Set up Claude Desktop** on the same screen. It writes a `thingglance` entry, never touching another app's.
 
-**`.mcpb` bundle.** Download `thingglance-mcp-bridge.mcpb` from [Releases](https://github.com/glance-apps/mcp-bridge/releases) and drag it into Claude Desktop's Settings, Extensions page. Mac App Store installs paste the token into its Token field.
+**`.mcpb` bundle.** Download `thingglance-mcp-bridge.mcpb` from [Releases](https://github.com/glance-apps/mcp-bridge/releases) and drag it onto Claude Desktop's Extensions page ([where to find it](#mcpb-bundle)). Mac App Store installs paste the token into its Token field when Claude Desktop asks for the extension's settings.
 
 **Manual entry with `npx`:**
 
