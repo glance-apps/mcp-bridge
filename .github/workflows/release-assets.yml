@@ -1,0 +1,63 @@
+# Build the .mcpb bundles and attach them to a GitHub release.
+#
+# Runs automatically when a release is published. To add (or replace) the
+# bundles on an existing release, run it by hand from the Actions tab and
+# give it the release's tag, e.g. v0.3.0.
+name: Release assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach bundles to (e.g. v0.3.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-assets-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  mcpb:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${TAG}" ] && [ "${version}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Build and check the bundles
+        run: npm run mcpb
+
+      - name: Attach the bundles to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${TAG}" \
+            dist-mcpb/dayglance-mcp-bridge.mcpb \
+            dist-mcpb/lastglance-mcp-bridge.mcpb \
+            dist-mcpb/thingglance-mcp-bridge.mcpb \
+            --clobber
